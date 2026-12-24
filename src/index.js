@@ -683,7 +683,9 @@ class DeezerAPI {
       const filename = `${artist} - ${title}.mp3`;
 
       const cleanFilename = filename.replace(/[\r\n]+/g, "");
-      const asciiSafeFilename = cleanFilename.replace(/[^\x00-\x7F]/g, "");
+      const asciiSafeFilename = cleanFilename
+        .replace(/[^\x00-\x7F]/g, "")
+        .replace(/["\\]/g, "_");
 
       return new Response(trackBuffer, {
         headers: {
@@ -995,7 +997,9 @@ class DeezerAPI {
       const filename = `${artist} - ${title}.mp3`;
 
       const cleanFilename = filename.replace(/[\r\n]+/g, "");
-      const asciiSafeFilename = cleanFilename.replace(/[^\x00-\x7F]/g, "");
+      const asciiSafeFilename = cleanFilename
+        .replace(/[^\x00-\x7F]/g, "")
+        .replace(/["\\]/g, "_");
 
       return new Response(finalBuffer, {
         headers: {
@@ -1257,7 +1261,11 @@ class DeezerAPI {
       if (finalIconUrl) {
         try {
           const iconResponse = await fetch(finalIconUrl);
-          if (iconResponse.ok) {
+          const isImage = iconResponse.headers
+            .get("content-type")
+            ?.toLowerCase()
+            .startsWith("image/");
+          if (iconResponse.ok && isImage) {
             const iconBuffer = new Uint8Array(await iconResponse.arrayBuffer());
             finalBuffer = await this.#addMetadataWithArtwork(
               trackBuffer,
@@ -1286,7 +1294,9 @@ class DeezerAPI {
 
       const filename = `${finalSongName} - ${finalArtist}.mp3`;
       const cleanFilename = filename.replace(/[\r\n]+/g, "");
-      const asciiSafeFilename = cleanFilename.replace(/[^\x00-\x7F]/g, "");
+      const asciiSafeFilename = cleanFilename
+        .replace(/[^\x00-\x7F]/g, "")
+        .replace(/["\\]/g, "_");
 
       return new Response(finalBuffer, {
         headers: {
